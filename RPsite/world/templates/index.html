@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Хроники Сказочного Мира</title>
+    <style>
+        body { font-family: sans-serif; background: #1a1a2e; color: #eaeaea; padding: 20px; max-width: 900px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid #0f3460; padding-bottom: 15px; }
+        .card { background: #16213e; border: 1px solid #0f3460; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .secret { background: #1f2e52; padding: 15px; border-radius: 6px; margin-top: 15px; color: #4ecca3; }
+        .hidden-info { color: #888; font-style: italic; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; color: #eaeaea; }
+        th, td { border: 1px solid #0f3460; padding: 8px; text-align: left; }
+        th { background: #16213e; color: #4ecca3; }
+        a, button { color: #e94560; background: none; border: 1px solid #e94560; padding: 6px 12px; border-radius: 4px; text-decoration: none; cursor: pointer; font-size: 14px; }
+        a:hover, button:hover { background: #e94560; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Государства мира</h1>
+        <div>
+            {% if user.is_authenticated %}
+                <span style="margin-right: 10px;">Правитель: <strong>{{ user.username }}</strong></span>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Вход для правителей</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% for kingdom in kingdoms %}
+        <div class="card">
+            <h2>{{ kingdom.name }}</h2>
+            <p><strong>Правитель:</strong> {{ kingdom.ruler_title }}</p>
+            <p>{{ kingdom.description }}</p>
+
+            {% if user.is_superuser or kingdom.owner == user %}
+                <div class="secret">
+                    <strong>🔒 Секретные характеристики государства:</strong>
+                    <table>
+                        <tr>
+                            <th>Параметр</th>
+                            <th>Значение</th>
+                        </tr>
+                        {% for stat in kingdom.stats.all %}
+                            <tr>
+                                <td>{{ stat.parameter }}</td>
+                                <td>{{ stat.value }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2">Характеристики пока не заполнены.</td>
+                            </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            {% else %}
+                <div class="hidden-info">
+                    🕵️ Внутренние показатели государства скрыты от посторонних глаз.
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Государства пока не добавлены. Зайдите в /admin, чтобы создать первое!</p>
+    {% endfor %}
+</body>
+</html>
